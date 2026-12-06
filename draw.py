@@ -137,21 +137,31 @@ def stars(d, box, n=14, seed=7):
 
 # ---------------------------------------------------------------- scenes
 def scene_kyiv(d, box):
-    """Night Kyiv: dark sky, lit skyline, missile trails, Kaniv dam + river."""
+    """Night Kyiv: dark sky, lit skyline, incoming missile arcs with bursts,
+    fire glow on the horizon, Kaniv dam + river below the band."""
     x0, y0, x1, y1 = box
     vgrad(d, box, (16, 28, 54), (52, 68, 110))
     stars(d, (x0, y0, x1, y0 + (y1 - y0) // 2), n=18, seed=11)
-    # moon
-    d.ellipse([x1 - 66, y0 + 10, x1 - 40, y0 + 36], fill=(240, 222, 160))
-    # missile trails (orange arcs with bright heads)
-    for (sx, sy, ex, ey, col) in [
-        (x0 + 60, y0 + 96, x0 + 250, y0 + 18, (255, 150, 60)),
-        (x0 + 300, y0 + 110, x0 + 470, y0 + 30, (255, 180, 80)),
-        (x0 + 560, y0 + 104, x0 + 720, y0 + 22, (255, 150, 60)),
+    # moon (left, clear of the top-right badge)
+    d.ellipse([x0 + 62, y0 + 10, x0 + 88, y0 + 36], fill=(240, 222, 160))
+    d.ellipse([x0 + 70, y0 + 18, x0 + 76, y0 + 24], fill=(214, 196, 134))
+    d.ellipse([x0 + 78, y0 + 26, x0 + 82, y0 + 30], fill=(214, 196, 134))
+    # fire glow on the horizon (behind the skyline)
+    d.ellipse([x0 + 300, y0 + 48, x0 + 620, y0 + 118], fill=(255, 140, 60))
+    d.ellipse([x0 + 340, y0 + 62, x0 + 580, y0 + 112], fill=(255, 180, 90))
+    # incoming missile arcs: bend down toward the skyline, bright head + burst
+    import math
+    for (sx, sy, mx, my, ex, ey) in [
+        (x0 + 80, y0 + 70, x0 + 180, y0 + 40, x0 + 280, y0 + 28),
+        (x0 + 380, y0 + 80, x0 + 480, y0 + 45, x0 + 560, y0 + 30),
+        (x0 + 660, y0 + 75, x0 + 760, y0 + 42, x0 + 840, y0 + 26),
     ]:
-        d.line([sx, sy, ex, ey], fill=col, width=3)
+        d.line([sx, sy, mx, my, ex, ey], fill=(255, 150, 60), width=3)
         d.ellipse([ex - 5, ey - 5, ex + 5, ey + 5], fill=(255, 220, 130))
-        d.ellipse([ex - 9, ey - 9, ex + 9, ey + 9], outline=(255, 180, 90), width=1)
+        for ang in range(0, 360, 45):
+            bx2 = ex + int(11 * math.cos(math.radians(ang)))
+            by2 = ey + int(11 * math.sin(math.radians(ang)))
+            d.line([ex, ey, bx2, by2], fill=(255, 200, 100), width=2)
     # skyline silhouettes (blackout: few lit windows)
     base = y1 - 42
     import random
@@ -191,12 +201,17 @@ def scene_mine(d, box):
     # dunes
     d.polygon([(x0, y1), (x0, y0 + 58), (x1 // 3, y0 + 40), (x1, y0 + 62), (x1, y1)], fill=(214, 150, 82))
     d.polygon([(x0, y1), (x0, y0 + 78), (x1 * 2 // 3, y0 + 62), (x1, y0 + 82), (x1, y1)], fill=(178, 118, 58))
-    # headframe (A-frame tower)
+    # headframe (A-frame tower, brown with cross-bracing, not a black "T")
     cx = x0 + (x1 - x0) // 2
-    d.polygon([(cx - 26, y1 - 8), (cx - 8, y0 + 22), (cx + 8, y0 + 22), (cx + 26, y1 - 8)], fill=(70, 52, 34))
-    d.rectangle([cx - 30, y0 + 18, cx + 30, y0 + 28], fill=(52, 38, 24))
-    d.line([cx - 26, y1 - 8, cx + 8, y0 + 22], fill=(40, 28, 18), width=2)
-    d.line([cx + 26, y1 - 8, cx - 8, y0 + 22], fill=(40, 28, 18), width=2)
+    d.polygon([(cx - 26, y1 - 8), (cx - 8, y0 + 22), (cx + 8, y0 + 22), (cx + 26, y1 - 8)], fill=(96, 72, 46))
+    d.rectangle([cx - 30, y0 + 18, cx + 30, y0 + 28], fill=(70, 52, 34))
+    d.rectangle([cx - 28, y0 + 44, cx + 28, y0 + 50], fill=(70, 52, 34))
+    d.line([cx - 26, y1 - 8, cx + 8, y0 + 22], fill=(60, 44, 28), width=2)
+    d.line([cx + 26, y1 - 8, cx - 8, y0 + 22], fill=(60, 44, 28), width=2)
+    d.line([cx - 20, y0 + 50, cx + 14, y0 + 28], fill=(60, 44, 28), width=1)
+    d.line([cx + 20, y0 + 50, cx - 14, y0 + 28], fill=(60, 44, 28), width=1)
+    # shed at the tower base
+    d.rectangle([cx - 44, y1 - 24, cx - 26, y1 - 8], fill=(120, 92, 60))
     # tents
     for tx in (x0 + 26, x1 - 86):
         d.polygon([(tx, y1 - 14), (tx + 22, y1 - 34), (tx + 44, y1 - 14)], fill=(240, 230, 200))
@@ -302,12 +317,14 @@ def scene_tanker(d, box):
     d.rectangle([x0 + 26, y0 + 44, x0 + 150, y0 + 62], fill=(40, 40, 44))
     d.rectangle([x0 + 120, y0 + 30, x0 + 140, y0 + 44], fill=(60, 60, 64))
     d.rectangle([x0 + 30, y0 + 62, x0 + 146, y0 + 68], fill=(24, 24, 28))
-    # fire on deck
+    # fire on deck: tall flame with bright core + one small smoke puff
     fx = x0 + 70
-    d.polygon([(fx - 14, y0 + 44), (fx - 4, y0 + 18), (fx + 4, y0 + 32), (fx + 14, y0 + 44)], fill=(255, 140, 40))
-    d.polygon([(fx - 7, y0 + 44), (fx, y0 + 28), (fx + 7, y0 + 44)], fill=(255, 210, 90))
-    d.ellipse([fx - 12, y0 + 8, fx + 12, y0 + 24], fill=(80, 78, 74))
-    d.ellipse([fx - 6, y0 + 2, fx + 16, y0 + 14], fill=(100, 98, 94))
+    d.polygon([(fx - 16, y0 + 44), (fx - 6, y0 + 12), (fx + 2, y0 + 30), (fx + 8, y0 + 16), (fx + 16, y0 + 44)], fill=(255, 120, 30))
+    d.polygon([(fx - 8, y0 + 44), (fx - 2, y0 + 24), (fx + 8, y0 + 44)], fill=(255, 214, 90))
+    d.ellipse([fx - 9, y0 + 2, fx + 11, y0 + 16], fill=(90, 88, 84))
+    # orange reflection on the water under the fire
+    d.line([fx - 14, y0 + 72, fx + 14, y0 + 72], fill=(255, 160, 60), width=3)
+    d.line([fx - 8, y0 + 78, fx + 8, y0 + 78], fill=(255, 180, 90), width=2)
 
 
 def scene_marbles(d, box):
@@ -483,7 +500,7 @@ def draw_map(d, box):
     for lon, lat, n in DATA["pins"]:
         x, y = proj(lon, lat)
         pts.append([x, y, n])
-    # simple repulsion: keep every pin >= 15px from the next (deterministic)
+    # simple repulsion: keep every pin >= 18px from the next (deterministic)
     for _ in range(30):
         moved = False
         for i in range(len(pts)):
@@ -491,8 +508,8 @@ def draw_map(d, box):
                 dx = pts[j][0] - pts[i][0]
                 dy = pts[j][1] - pts[i][1]
                 dist = (dx * dx + dy * dy) ** 0.5
-                if dist < 15 and dist > 0:
-                    push = (15 - dist) / 2
+                if dist < 18 and dist > 0:
+                    push = (18 - dist) / 2
                     ux, uy = dx / dist, dy / dist
                     pts[i][0] -= ux * push
                     pts[i][1] -= uy * push
@@ -505,7 +522,7 @@ def draw_map(d, box):
         x = min(max(x, x0 + 9), x1 - 9)
         y = min(max(y, y0 + 9), y1 - 9)
         fill = RED if n in ("1", "2", "3") else NAVY
-        num_disc(d, int(x), int(y), n, r=8 if n in ("1", "2", "3") else 7, fill=fill, size=9)
+        num_disc(d, int(x), int(y), n, r=8 if n in ("1", "2", "3") else 6, fill=fill, size=8 if n in ("1", "2", "3") else 7)
 
 
 # ---------------------------------------------------------------- layout
@@ -611,9 +628,13 @@ def main():
             text(d, (x0 + 10, yy), ln, F_sans(9), fill=(60, 58, 52))
             yy += 11
         why = "Why it matters " + lead["why"]
-        for ln in wrap(d, why, F_sans(9), lw - 20)[:1]:
+        wlines = wrap(d, why, F_sans(9), lw - 20)[:1]
+        for ln in wlines:
             text(d, (x0 + 10, yy + 1), ln, F_sans(9), fill=GREY)
-        text(d, (x0 + 10, ly1 - 13), lead["source"], F_sans(8), fill=GREY)
+        # source shares the why line's baseline (right-aligned) — the old
+        # bottom line collided with the why line by ~4px (opencode finding)
+        sw = d.textlength(lead["source"], font=F_sans(8))
+        text(d, (x1 - 10 - sw, yy + 1), lead["source"], F_sans(8), fill=GREY)
 
     # ---- 10 small cards ----
     cards = DATA["cards"]
@@ -659,22 +680,36 @@ def main():
         r = i % 11
         x = ax0 + 10 + col * col_w
         y = my0 + 18 + r * 8
-        text(d, (x, y), n, F_sans_b(7), fill=GOLD_LT)
-        text(d, (x + 14, y), place, F_sans_b(7), fill=(255, 255, 255))
-        pw = d.textlength(place, font=F_sans_b(7))
+        f_n = F_sans_b(7)
+        f_p = F_sans_b(7)
+        f_t = F_sans(7)
+        f_s = F_sans(7)
+        text(d, (x, y), n, f_n, fill=GOLD_LT)
+        text(d, (x + 14, y), place, f_p, fill=(255, 255, 255))
+        pw = d.textlength(place, font=f_p)
+        sw = d.textlength(src, font=f_s)
+        src_x = x + col_w - 8 - sw  # source right-aligned to the column edge
+        # truncate the title until it fits before the source, with a gap
+        avail = src_x - 4 - (x + 14 + pw)
         t = " " + title
-        tw = d.textlength(t, font=F_sans(7))
-        if 14 + pw + tw > col_w - 30:
-            t = t[:max(4, int((col_w - 44) / 4.2))] + "…"
-        text(d, (x + 14 + pw, y), t, F_sans(7), fill=(210, 216, 226))
-        text(d, (x + col_w - 28, y), src, F_sans(7), fill=(150, 160, 175))
+        while d.textlength(t, font=f_t) > avail and len(t) > 4:
+            t = t[:-2] + "…"
+        text(d, (x + 14 + pw, y), t, f_t, fill=(210, 216, 226))
+        text(d, (src_x, y), src, f_s, fill=(150, 160, 175))
 
     # ---- date check footer ----
     fy0, fy1 = 986, 1008
     d.rectangle([MX, fy0, RX, fy1], fill=(252, 235, 232), outline=RED, width=1)
-    text(d, (MX + 8, fy0 + 5), "DATE CHECK · NOT 5 DEC:  ", F_sans_b(9), fill=RED)
-    tw = d.textlength("DATE CHECK · NOT 5 DEC:  ", font=F_sans_b(9))
-    text(d, (MX + 8 + tw, fy0 + 5), DATA["datecheck"], F_sans(9), fill=INK)
+    label = "DATE CHECK · NOT 5 DEC:  "
+    # shrink the font until the whole line fits inside the frame
+    for fsize in (9, 8):
+        fnt_l = F_sans_b(fsize)
+        fnt_t = F_sans(fsize)
+        tw = d.textlength(label, font=fnt_l)
+        if tw + d.textlength(DATA["datecheck"], font=fnt_t) <= (RX - 12) - (MX + 8):
+            break
+    text(d, (MX + 8, fy0 + 5), label, fnt_l, fill=RED)
+    text(d, (MX + 8 + tw, fy0 + 5), DATA["datecheck"], fnt_t, fill=INK)
     # ---- legend ----
     ly = 1013
     legend = "CONFIRMED 2+ outlets   ·   OFFICIAL gov't / army   ·   REPORTED one outlet   ·   CLAIM unverified"
